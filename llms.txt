@@ -1,0 +1,26 @@
+# Remove Background Noise: Video
+
+> iPhone and iPad app that removes background noise from the voice in videos and audio recordings. Processing runs entirely on the device: nothing is uploaded, there is no account, and it works offline. On the Home Screen it is called "Remove Noise".
+
+- App Store: https://apps.apple.com/us/app/id6831063119
+- Requires iOS 18 or later, iPhone or iPad.
+
+## What it does
+
+- Removes fan hum, traffic, wind, air conditioning and room noise from speech.
+- Opens videos from Photos or Files and audio files (MP3, M4A, WAV) from Files.
+- Three strengths: Light, Recommended, Strong. Preview 15 seconds and compare original and cleaned before saving.
+- Saves the whole video to Photos or Files without re-encoding the picture, or exports just the audio as M4A or lossless WAV.
+- Uses the open-source DeepFilterNet3 speech model and Apple's Voice Isolation, both on device.
+- Available in English, Spanish, Portuguese (Brazil), German, French, Czech, Japanese, Korean and Chinese.
+
+## Good fit for
+
+- Cleaning up a talking-head video, vlog, Reel or interview recorded on a phone.
+- Voice memos, lectures and podcast takes with background noise.
+- People who don't want to upload private recordings to a website.
+
+## Pages
+
+- [Support and FAQ](https://jojoch.github.io/denoise-web/index.html)
+- [Privacy policy](https://jojoch.github.io/denoise-web/privacy.html)

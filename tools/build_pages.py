@@ -226,10 +226,33 @@ p{color:var(--body);max-width:34em;margin:8px 0 28px;text-wrap:pretty}
 h1+p{color:var(--ink);font-size:clamp(20px,2.4vw,22px);line-height:1.45;letter-spacing:-.01em;max-width:30em}
 .small{display:flex;flex-wrap:wrap;gap:6px 24px;margin:72px 0 12px;padding-top:24px;border-top:1px solid var(--ink);font:400 13px/1.6 var(--mono);max-width:none}
 .langs{font:400 13px/1.9 var(--mono);color:var(--muted);margin:0 0 72px;max-width:none}
-.langs strong{color:var(--ink);font-weight:500}""" % {"up": up}
+.langs strong{color:var(--ink);font-weight:500}
+.get{font:500 15px/1.6 var(--mono);margin:-8px 0 28px}""" % {"up": up}
 
 
 BASE = "https://jojoch.github.io/denoise-web/"
+APP_ID = "6831063119"
+STORE_REGION = {"en": "us", "es": "mx", "pt-BR": "br", "de": "de", "fr": "fr", "cs": "cz", "ja": "jp", "ko": "kr",
+                "zh-Hans": "sg", "zh-Hant": "tw"}
+GET = {"en": "Get it on the App Store", "es": "Descárgala en el App Store", "pt-BR": "Baixe na App Store",
+       "de": "Im App Store laden", "fr": "Télécharger dans l’App Store", "cs": "Stáhnout v App Storu",
+       "ja": "App Storeで入手", "ko": "App Store에서 받기", "zh-Hans": "在 App Store 获取", "zh-Hant": "在 App Store 取得"}
+
+
+def store_url(lang: str) -> str:
+    return f"https://apps.apple.com/{STORE_REGION[lang]}/app/id{APP_ID}"
+
+
+def structured_data(lang: str, description: str) -> str:
+    """Tells search engines and AI assistants what the app is; only facts that are true for every user."""
+    import json
+    data = {"@context": "https://schema.org", "@type": "MobileApplication", "name": T[lang]["store"],
+            "alternateName": T[lang]["home"], "operatingSystem": "iOS 18 or later",
+            "applicationCategory": "MultimediaApplication", "description": description, "inLanguage": lang,
+            "url": f"{BASE}{prefix(lang)}index.html", "downloadUrl": store_url(lang), "installUrl": store_url(lang),
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "author": {"@type": "Person", "name": "Veronika Zelinkova"}}
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
 def prefix(lang: str) -> str:
@@ -243,7 +266,8 @@ def page(lang: str, kind: str) -> str:
     fill = lambda s: html.escape(s.format(store=t["store"], home=t["home"], mail="\x00")).replace("\x00", mail)
     title = t["support"] if kind == "index" else t["privacy"]
     if kind == "index":
-        body = [f"<p>{fill(t['intro'])}</p>"]
+        body = [f"<p>{fill(t['intro'])}</p>",
+                f'<p class="get"><a href="{store_url(lang)}">{html.escape(GET[lang])}</a></p>']
         for key in ("contact", "files", "upload", "photos", "price"):
             body += [f"<h2>{html.escape(t[key + '_h'])}</h2>", f"<p>{fill(t[key])}</p>"]
     else:
@@ -251,6 +275,12 @@ def page(lang: str, kind: str) -> str:
         for key, text in (("summary", "summary"), ("media", "media"), ("pick", "pick"), ("prefs", "prefs"),
                           ("mail", "mail_p"), ("third", "third"), ("kids", "kids"), ("change", "change")):
             body += [f"<h2>{html.escape(t[key + '_h'])}</h2>", f"<p>{fill(t[text])}</p>"]
+    description = t["intro"].format(store=t["store"], home=t["home"]) if kind == "index" else \
+        t["summary"]
+    extras = f'<meta name="description" content="{html.escape(description)}">\n' \
+             f'<link rel="canonical" href="{BASE}{prefix(lang)}{kind}.html">'
+    if kind == "index":
+        extras += f'\n<script type="application/ld+json">{structured_data(lang, description)}</script>'
     alternates = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{prefix(l)}{kind}.html">' for l in LANGS)
     langs = " · ".join(
         (f"<strong>{NATIVE[l]}</strong>" if l == lang else f'<a href="{up}{prefix(l)}{kind}.html" lang="{l}">{NATIVE[l]}</a>')
@@ -261,6 +291,7 @@ def page(lang: str, kind: str) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(t['store'])} – {html.escape(title)}</title>
+{extras}
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{BASE}{kind}.html">
 <style>
@@ -285,4 +316,8 @@ for lang in LANGS:
     folder.mkdir(parents=True, exist_ok=True)
     for kind in ("index", "privacy"):
         (folder / f"{kind}.html").write_text(page(lang, kind), encoding="utf-8")
-print("built", len(LANGS) * 2, "pages")
+urls = "\n".join(f"  <url><loc>{BASE}{prefix(l)}{k}.html</loc></url>" for l in LANGS for k in ("index", "privacy"))
+(ROOT / "sitemap.xml").write_text(
+    f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
+    encoding="utf-8")
+print("built", len(LANGS) * 2, "pages and sitemap.xml")
