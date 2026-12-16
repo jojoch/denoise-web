@@ -7,6 +7,8 @@ import html
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Switch on with the 1.0.4 release: the privacy policy then covers usage statistics and the Pro purchase.
+RELEASE_104 = False
 EMAIL = "lenityapp@gmail.com"
 LANGS = ["en", "es", "pt-BR", "de", "fr", "cs", "ja", "ko", "zh-Hans", "zh-Hant"]
 NATIVE = {"en": "English", "es": "Español", "pt-BR": "Português (Brasil)", "de": "Deutsch", "fr": "Français",
@@ -206,6 +208,13 @@ T = {
     langs="語言"),
 }
 
+if RELEASE_104:
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from policy_104 import P
+    for _lang, _texts in P.items():
+        T[_lang].update(_texts)
+
 # The pukki.ai look: monochrome, Geist and Geist Mono (self-hosted in fonts/, SIL OFL 1.1), rules instead of
 # colour. CJK pages fall back to the system font for their own script.
 def style(up: str) -> str:
@@ -272,8 +281,11 @@ def page(lang: str, kind: str) -> str:
             body += [f"<h2>{html.escape(t[key + '_h'])}</h2>", f"<p>{fill(t[key])}</p>"]
     else:
         body = [f"<p>{fill(t['effective'])}</p>"]
-        for key, text in (("summary", "summary"), ("media", "media"), ("pick", "pick"), ("prefs", "prefs"),
-                          ("mail", "mail_p"), ("third", "third"), ("kids", "kids"), ("change", "change")):
+        sections = [("summary", "summary"), ("media", "media"), ("pick", "pick"), ("prefs", "prefs")]
+        if RELEASE_104:
+            sections += [("stats", "stats"), ("buy", "buy")]
+        sections += [("mail", "mail_p"), ("third", "third"), ("kids", "kids"), ("change", "change")]
+        for key, text in sections:
             body += [f"<h2>{html.escape(t[key + '_h'])}</h2>", f"<p>{fill(t[text])}</p>"]
     description = t["intro"].format(store=t["store"], home=t["home"]) if kind == "index" else \
         t["summary"]
