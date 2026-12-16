@@ -9,7 +9,7 @@
 
 - Removes fan hum, traffic, wind, air conditioning and room noise from speech.
 - Opens videos from Photos or Files and audio files (MP3, M4A, WAV) from Files.
-- Three strengths: Light, Recommended, Strong. Preview 15 seconds and compare original and cleaned before saving.
+- Three strengths: Gentle, Recommended, Strong. Preview 15 seconds and compare original and cleaned before saving.
 - Saves the whole video to Photos or Files without re-encoding the picture, or exports just the audio as M4A or lossless WAV.
 - Uses the open-source DeepFilterNet3 speech model and Apple's Voice Isolation, both on device.
 - Available in English, Spanish, Portuguese (Brazil), German, French, Czech, Japanese, Korean and Chinese.
