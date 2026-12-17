@@ -8,7 +8,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Switch on with the 1.0.4 release: the privacy policy then covers usage statistics and the Pro purchase.
-RELEASE_104 = False
+RELEASE_104 = True
 EMAIL = "lenityapp@gmail.com"
 LANGS = ["en", "es", "pt-BR", "de", "fr", "cs", "ja", "ko", "zh-Hans", "zh-Hant"]
 NATIVE = {"en": "English", "es": "Español", "pt-BR": "Português (Brasil)", "de": "Deutsch", "fr": "Français",
